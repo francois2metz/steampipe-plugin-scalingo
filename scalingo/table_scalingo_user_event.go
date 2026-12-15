@@ -14,6 +14,9 @@ func tableScalingoUserEvent() *plugin.Table {
 		Name:        "scalingo_user_event",
 		Description: "A user event is generated automatically according to your, other, or the plaform action .",
 		List: &plugin.ListConfig{
+			KeyColumns: []*plugin.KeyColumn{
+				{Name: "created_at", Require: plugin.Optional, Operators: []string{">", ">=", "="}},
+			},
 			Hydrate: listUserEvent,
 		},
 		GetMatrixItemFunc: BuildRegionList,
@@ -41,22 +44,29 @@ func listUserEvent(ctx context.Context, d *plugin.QueryData, _ *plugin.HydrateDa
 		opts.PerPage = int(*d.QueryContext.Limit)
 	}
 
+	since := eventsLowerBound(d)
+
 	for {
+		d.WaitForListRateLimit(ctx)
 		events, pagination, err := client.UserEventsList(ctx, opts)
 		if err != nil {
-			plugin.Logger(ctx).Error("scalingo_user_event.listUserEvent", err)
+			plugin.Logger(ctx).Error("scalingo_user_event.listUserEvent", "api_error", err)
 			return nil, err
 		}
 		for _, event := range events {
+			// Events are sorted newest first: the remaining history is older.
+			if !since.IsZero() && event.GetEvent().CreatedAt.Before(since) {
+				return nil, nil
+			}
 			d.StreamListItem(ctx, event)
+			if d.RowsRemaining(ctx) == 0 {
+				return nil, nil
+			}
 		}
 		if pagination.NextPage == 0 {
 			break
 		}
 		opts.Page = pagination.NextPage
-		if d.RowsRemaining(ctx) <= 0 {
-			break
-		}
 	}
 	return nil, nil
 }

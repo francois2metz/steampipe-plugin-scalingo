@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/Scalingo/go-scalingo/v11"
 	"github.com/turbot/steampipe-plugin-sdk/v6/plugin"
@@ -54,6 +55,23 @@ func connect(ctx context.Context, d *plugin.QueryData) (*scalingo.Client, error)
 	}
 
 	return client, nil
+}
+
+// eventsLowerBound returns the most restrictive lower bound on created_at
+// from the query quals (>, >=, =), or the zero time if there is none.
+// Events are returned newest first by the API, so listing can stop at the
+// first event older than this bound.
+func eventsLowerBound(d *plugin.QueryData) time.Time {
+	var since time.Time
+	if q := d.Quals["created_at"]; q != nil {
+		for _, qual := range q.Quals {
+			t := qual.Value.GetTimestampValue().AsTime()
+			if since.IsZero() || t.After(since) {
+				since = t
+			}
+		}
+	}
+	return since
 }
 
 func BuildRegionList(ctx context.Context, d *plugin.QueryData) []map[string]interface{} {
