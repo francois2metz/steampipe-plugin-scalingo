@@ -26,8 +26,8 @@ github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/cloudmock v0
 github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/cloudmock v0.63.0/go.mod h1:2YwTTZvg1Nhk8hvfr9RsA80ehY7dU4bJWWem7ailECQ=
 github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping v0.63.0 h1:BvrXkC8g/MqI7lyJt0Jddjuo1hm+NlNx4theSFfhfw8=
 github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping v0.63.0/go.mod h1:O5gqO+rsDs9p6eDe5MNSLfSIcoiw1iGqkyQbiiFCWhU=
-github.com/Scalingo/go-scalingo/v11 v11.14.0 h1:9/eOczwAXLam6utFUZG9LzSwrmUmCrjy9NYSkJeGccs=
-github.com/Scalingo/go-scalingo/v11 v11.14.0/go.mod h1:oLxsgL3o8Hz5NZLIVJ6bRGNjY4DK8k34x80mcP4dcWw=
+github.com/Scalingo/go-scalingo/v11 v11.15.0 h1:tj2Jdj8tIPn5qS3Do6r4nRcBx0G38BLHKSSC9tuofpQ=
+github.com/Scalingo/go-scalingo/v11 v11.15.0/go.mod h1:oLxsgL3o8Hz5NZLIVJ6bRGNjY4DK8k34x80mcP4dcWw=
 github.com/Scalingo/go-utils/errors/v3 v3.2.1 h1:2w3qUz6MxJa3aqx/biz2G3JquSKsFnfz/E7wrNf/LPc=
 github.com/Scalingo/go-utils/errors/v3 v3.2.1/go.mod h1:jVVNoOdYFjuNkR/BeEZWNWJVvu4jmyLY4udlsQQyBss=
 github.com/Scalingo/go-utils/pagination v1.2.0 h1:dTvce+thcZXH/S13HF5dxGNPCMdGALNsW6p2EYe2Pno=
