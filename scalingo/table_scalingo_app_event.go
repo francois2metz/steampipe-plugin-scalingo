@@ -14,8 +14,11 @@ func tableScalingoAppEvent() *plugin.Table {
 		Name:        "scalingo_app_event",
 		Description: "An application event is generated automatically according to your, other or plaform action on an application.",
 		List: &plugin.ListConfig{
-			KeyColumns: plugin.SingleColumn("app_name"),
-			Hydrate:    listAppEvent,
+			KeyColumns: []*plugin.KeyColumn{
+				{Name: "app_name", Require: plugin.Required},
+				{Name: "created_at", Require: plugin.Optional, Operators: []string{">", ">=", "="}},
+			},
+			Hydrate: listAppEvent,
 		},
 		GetMatrixItemFunc: BuildRegionList,
 		Columns: []*plugin.Column{
@@ -45,22 +48,29 @@ func listAppEvent(ctx context.Context, d *plugin.QueryData, _ *plugin.HydrateDat
 		opts.PerPage = int(*d.QueryContext.Limit)
 	}
 
+	since := eventsLowerBound(d)
+
 	for {
+		d.WaitForListRateLimit(ctx)
 		events, pagination, err := client.EventsList(ctx, appName, opts)
 		if err != nil {
-			plugin.Logger(ctx).Error("scalingo_app_event.listAppEvent", err)
+			plugin.Logger(ctx).Error("scalingo_app_event.listAppEvent", "api_error", err)
 			return nil, err
 		}
 		for _, event := range events {
+			// Events are sorted newest first: the remaining history is older.
+			if !since.IsZero() && event.GetEvent().CreatedAt.Before(since) {
+				return nil, nil
+			}
 			d.StreamListItem(ctx, event)
+			if d.RowsRemaining(ctx) == 0 {
+				return nil, nil
+			}
 		}
 		if pagination.NextPage == 0 {
 			break
 		}
 		opts.Page = pagination.NextPage
-		if d.RowsRemaining(ctx) <= 0 {
-			break
-		}
 	}
 	return nil, nil
 }
